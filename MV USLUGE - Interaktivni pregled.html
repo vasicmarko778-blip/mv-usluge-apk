@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="sr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MV USLUGE | Mašinsko struganje i cepanje drva - Ljig i okolina</title>
+  <meta name="description" content="Brzo, uredno i tačno mašinsko struganje i cepanje drva na Vašoj adresi. Ljig, Mionica, Banja Vrujci, Lazarevac, Gornji Milanovac. Pozovite 069 704 510." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              950: '#081710',
+              900: '#0d2318',
+              800: '#133122',
+              700: '#1b432f',
+              600: '#255a3f'
+            },
+            gold: {
+              300: '#f1d594',
+              400: '#e8c373',
+              500: '#d4a84f',
+              600: '#b68c36'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0d2318;
+      color: #f3f7f4;
+      font-family: 'Inter', sans-serif;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #f1d594 0%, #d4a84f 50%, #b68c36 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #e8c373 0%, #d4a84f 100%);
+      color: #081710;
+    }
+    .gold-btn:hover {
+      background: linear-gradient(135deg, #f1d594 0%, #e0b55b 100%);
+    }
+    .card-surface {
+      background-color: #133122;
+      border: 1px solid rgba(212, 168, 79, 0.28);
+    }
+  </style>
+</head>
+<body class="bg-forest-900 text-stone-100 antialiased selection:bg-gold-500 selection:text-forest-950">
+
+  <!-- Facebook SDK (radi na pravom domenu / Netlify-ju) -->
+  <div id="fb-root"></div>
+  <script async defer crossorigin="anonymous" src="https://connect.facebook.net/sr_RS/sdk.js#xfbml=1&version=v19.0"></script>
+
+  <!-- GORNJA TRAKA: PREKIDAČ POGLEDA (Pogled gosta / Admin 🔒) -->
+  <div id="top-mode-bar" class="bg-forest-950 border-b border-gold-500/25 py-2 px-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-stone-300 font-semibold">
+        <span id="mode-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span>Trenutni prikaz: <strong id="mode-indicator-label" class="text-gold-300">Pogled gosta</strong></span>
+      </div>
+      <div class="inline-flex rounded-full bg-forest-900 border border-gold-500/35 p-0.5">
+        <button id="btn-mode-guest" type="button" class="px-3.5 py-1.5 rounded-full font-bold transition gold-btn">
+          Pogled gosta
+        </button>
+        <button id="btn-mode-admin" type="button" class="px-3.5 py-1.5 rounded-full font-bold transition text-stone-300 hover:text-gold-300">
+          Admin 🔒
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZLATNA ADMIN TRAKA (vidljiva samo kada je Admin otključan) -->
+  <div id="admin-active-banner" class="hidden bg-gradient-to-r from-gold-500 to-gold-400 text-forest-950 py-2.5 px-4 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+      <div class="flex items-center gap-2">
+        <span>🔓 Admin mod je aktivan — samo za vlasnika</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-banner-prices" type="button" class="px-3 py-1 rounded-lg bg-forest-950/90 text-gold-300 hover:bg-forest-900 text-xs font-bold transition">
+          Uredi cene
+        </button>
+        <button id="btn-banner-gallery" type="button" class="px-3 py-1 rounded-lg bg-forest-950/90 text-gold-300 hover:bg-forest-900 text-xs font-bold transition">
+          Upravljaj slikama
+        </button>
+        <button id="btn-banner-bookings" type="button" class="px-3 py-1 rounded-lg bg-forest-950/90 text-gold-300 hover:bg-forest-900 text-xs font-bold transition">
+          Primljeni zahtevi (<span id="banner-bookings-count">0</span>)
+        </button>
+        <button id="btn-lock-admin" type="button" class="px-3 py-1 rounded-lg bg-red-700 text-white hover:bg-red-600 text-xs font-bold transition">
+          Zaključaj / Pogled gosta
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZAGLAVLJE (Header) -->
+  <header class="sticky top-0 z-40 bg-forest-950/95 backdrop-blur-md border-b border-gold-500/30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="#vrh" class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-full border-2 border-gold-400 bg-forest-800 flex items-center justify-center shrink-0 shadow-md shadow-black/40">
+          <span class="font-extrabold text-base tracking-wide gold-gradient-text">MV</span>
+        </div>
+        <div class="min-w-0">
+          <div class="font-extrabold text-lg tracking-wide text-gold-400 leading-tight">MV USLUGE</div>
+          <div class="text-[11px] sm:text-xs text-stone-300 truncate">Mašinsko struganje i cepanje drva • Ljig i okolina</div>
+        </div>
+      </a>
+
+      <a href="tel:+38169704510" class="gold-btn px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm flex items-center gap-2 shrink-0 shadow-lg shadow-black/30 transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/>
+        </svg>
+        <span>069 704 510</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="vrh">
+
+    <!-- 1. HERO SEKCIJA -->
+    <section class="relative overflow-hidden border-b border-gold-500/20">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,168,79,0.14),transparent_55%)] pointer-events-none"></div>
+      <div class="max-w-6xl mx-auto px-4 py-12 sm:py-20 text-center relative">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-800 border border-gold-500/40 text-gold-300 text-xs font-semibold mb-6">
+          <span>Ljig • Mionica • Banja Vrujci • Lazarevac • G. Milanovac</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">
+          Brzo, uredno i tačno <span class="gold-gradient-text">mašinsko struganje i cepanje drva</span>
+        </h1>
+
+        <p class="mt-4 text-stone-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+          Dolazimo mobilnom mašinom direktno na Vašu adresu. Bez nepotrebnog čekanja, uz transparentne cene po kubiku i čist rad.
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-semibold">
+          <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-800/90 border border-gold-500/30 text-stone-200">
+            <span class="text-gold-400">✓</span> Dolazak na adresu
+          </div>
+          <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-800/90 border border-gold-500/30 text-stone-200">
+            <span class="text-gold-400">✓</span> Tačna mera (m³)
+          </div>
+          <div class="flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-800/90 border border-gold-500/30 text-stone-200">
+            <span class="text-gold-400">✓</span> Ljig i okolina
+          </div>
+        </div>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md sm:max-w-none mx-auto">
+          <a href="#zakazivanje" class="w-full sm:w-auto gold-btn px-7 py-3.5 rounded-xl font-extrabold text-base shadow-lg shadow-black/40 transition active:scale-95">
+            Zakaži termin
+          </a>
+          <a href="tel:+38169704510" class="w-full sm:w-auto px-7 py-3.5 rounded-xl font-bold text-base bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 transition active:scale-95">
+            Pozovi: 069 704 510
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRANSPARENTAN CENOVNIK & KALKULATOR -->
+    <section id="cenovnik" class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+      <div class="text-center mb-10">
+        <span class="text-gold-400 text-xs font-bold uppercase tracking-widest">Bez skrivenih troškova</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold mt-1">Transparentan cenovnik</h2>
+        <p class="text-stone-300 mt-2 text-sm sm:text-base">
+          Jasne cene po kubnom metru (m³) i fiksna cena za izlazak na teren do <span class="js-threshold text-gold-300 font-bold">5</span> m³.
+        </p>
+        <div class="mt-4 admin-only hidden">
+          <button id="btn-open-admin-prices" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-800 hover:bg-forest-700 border border-gold-400/60 text-gold-300 text-xs font-bold transition active:scale-95">
+            Uredi cene (Admin)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-gold-400 font-bold text-xs uppercase tracking-wider">Usluga</div>
+            <h3 class="text-xl font-extrabold mt-1">Struganje</h3>
+            <p class="text-stone-400 text-sm mt-2">Precizno sečenje metarskih drva na željenu dužinu.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gold-500/20 space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs text-stone-400 font-medium">Po kubiku:</span>
+              <div>
+                <span id="price-strug-std" class="text-2xl font-extrabold text-gold-400">850</span>
+                <span class="text-stone-300 text-xs font-medium"> RSD/m³</span>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 bg-forest-950/80 border border-gold-500/20 rounded-xl px-3 py-2">
+              <span class="text-[11px] text-stone-300 font-medium">Fiksno (do <span class="js-threshold">5</span> m³):</span>
+              <span id="price-strug-min" class="text-sm font-extrabold text-gold-300">4.500 RSD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-gold-400 font-bold text-xs uppercase tracking-wider">Usluga</div>
+            <h3 class="text-xl font-extrabold mt-1">Cepanje</h3>
+            <p class="text-stone-400 text-sm mt-2">Mašinsko cepanje krupnih i čvornovatih trupaca.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gold-500/20 space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs text-stone-400 font-medium">Po kubiku:</span>
+              <div>
+                <span id="price-cep-std" class="text-2xl font-extrabold text-gold-400">1.100</span>
+                <span class="text-stone-300 text-xs font-medium"> RSD/m³</span>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 bg-forest-950/80 border border-gold-500/20 rounded-xl px-3 py-2">
+              <span class="text-[11px] text-stone-300 font-medium">Fiksno (do <span class="js-threshold">5</span> m³):</span>
+              <span id="price-cep-min" class="text-sm font-extrabold text-gold-300">6.000 RSD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-b from-forest-700 to-forest-800 border-2 border-gold-400 rounded-2xl p-6 flex flex-col justify-between shadow-xl shadow-black/30 relative">
+          <div class="absolute -top-3 right-4 gold-btn text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow">
+            Najtraženije
+          </div>
+          <div>
+            <div class="text-gold-300 font-bold text-xs uppercase tracking-wider">Komplet usluga</div>
+            <h3 class="text-xl font-extrabold mt-1">Kombinovano</h3>
+            <p class="text-stone-200 text-sm mt-2">Struganje + cepanje. Drva spremna za slaganje u jednom dolasku.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gold-400/30 space-y-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs text-stone-200 font-medium">Po kubiku:</span>
+              <div>
+                <span id="price-komb-std" class="text-2xl font-extrabold text-gold-300">1.750</span>
+                <span class="text-stone-200 text-xs font-medium"> RSD/m³</span>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 bg-forest-950/80 border border-gold-400/40 rounded-xl px-3 py-2">
+              <span class="text-[11px] text-stone-200 font-medium">Fiksno (do <span class="js-threshold">5</span> m³):</span>
+              <span id="price-komb-min" class="text-sm font-extrabold text-gold-300">9.500 RSD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-gold-400 font-bold text-xs uppercase tracking-wider">Dolazak</div>
+            <h3 class="text-xl font-extrabold mt-1">Prevoz po km</h3>
+            <p class="text-stone-400 text-sm mt-2">Za uži teren Ljiga dolazak je uključen. Dalja mesta po dogovoru.</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-gold-500/20">
+            <span id="price-transport-display" class="text-2xl font-extrabold text-gold-400">Po dogovoru</span>
+            <div id="price-transport-sub" class="text-stone-400 text-xs mt-1">0 RSD/km za uži teren</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pametni kalkulator cene -->
+      <div class="mt-8 card-surface rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-gold-400">Pametni kalkulator cene</h3>
+            <p class="text-stone-300 text-sm mt-1">
+              Unesite količinu — do <span class="js-threshold font-bold text-gold-300">5</span> m³ automatski se obračunava fiksna cena za izlazak na teren.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full md:w-auto md:min-w-[540px]">
+            <div>
+              <label for="calc-service" class="block text-xs font-semibold text-stone-300 mb-1">Usluga</label>
+              <select id="calc-service" class="w-full rounded-xl bg-forest-950 border border-gold-500/40 px-3 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400">
+                <option value="kombinovano">Kombinovano</option>
+                <option value="struganje">Struganje</option>
+                <option value="cepanje">Cepanje</option>
+              </select>
+            </div>
+            <div>
+              <label for="calc-m3" class="block text-xs font-semibold text-stone-300 mb-1">Količina (m³)</label>
+              <input id="calc-m3" type="number" min="1" step="0.5" value="10" class="w-full rounded-xl bg-forest-950 border border-gold-500/40 px-3 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div class="rounded-xl bg-forest-950 border border-gold-400/50 px-4 py-2 flex flex-col justify-center">
+              <span class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Procena ukupno</span>
+              <span id="calc-total" class="text-xl font-extrabold text-gold-400">17.500 RSD</span>
+            </div>
+          </div>
+        </div>
+        <div id="calc-min-notice" class="hidden mt-4 px-4 py-2.5 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs sm:text-sm font-semibold">
+          Primenjena fiksna cena za izlazak na teren (do <span class="js-threshold">5</span> m³).
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GALERIJA I SNIMAK RADA -->
+    <section id="galerija" class="bg-forest-950/60 border-y border-gold-500/20 py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center mb-10">
+          <span class="text-gold-400 text-xs font-bold uppercase tracking-widest">Slike i video sa terena</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold mt-1">Galerija i snimak rada</h2>
+          <p class="text-stone-300 mt-2 text-sm sm:text-base">Pogledajte kako mašina radi i rezultate kod naših mušterija.</p>
+          <div class="mt-4 admin-only hidden">
+            <button id="btn-open-admin-gallery" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-forest-800 hover:bg-forest-700 border border-gold-400/60 text-gold-300 text-xs font-bold transition active:scale-95">
+              Upravljaj slikama (Admin)
+            </button>
+          </div>
+        </div>
+
+        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6"></div>
+
+        <div class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="font-bold text-lg text-gold-300">Video snimak mašine u radu</h3>
+            <span class="text-xs text-stone-400">Ubaci svoj YouTube link umesto primera ispod</span>
+          </div>
+          <div class="aspect-video w-full rounded-xl overflow-hidden bg-forest-950 border border-gold-500/30 flex items-center justify-center relative">
+            <div class="text-center px-6">
+              <div class="w-16 h-16 rounded-full bg-gold-500/20 border-2 border-gold-400 flex items-center justify-center mx-auto mb-3">
+                <svg class="w-7 h-7 text-gold-400 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              <p class="font-bold text-stone-100">Ubaci snimak mašine u radu</p>
+              <p class="text-xs text-stone-400 mt-1 max-w-md">Postavite snimak na YouTube (ili Facebook) i nalepite link za ugradnju (iframe) ovde.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LOKACIJA (Ljig i okolina) -->
+    <section id="lokacija" class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+        <div class="card-surface rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="text-gold-400 text-xs font-bold uppercase tracking-widest">Teren koji pokrivamo</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">Ljig i okolina</h2>
+            <p class="text-stone-300 text-sm sm:text-base mt-3 leading-relaxed">
+              Polazimo iz Ljiga i pokrivamo širu okolinu. Kod više komšija u istom selu ili pravcu lako spajamo termine radi manjih troškova dolaska.
+            </p>
+
+            <div class="mt-6 grid grid-cols-2 gap-2.5 text-sm font-medium">
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Ljig</div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Mionica</div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Banja Vrujci</div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Lazarevac</div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Gornji Milanovac</div>
+              <div class="px-3.5 py-2.5 rounded-xl bg-forest-950 border border-gold-500/25 flex items-center gap-2"><span class="text-gold-400">●</span> Okolna sela</div>
+            </div>
+          </div>
+
+          <div class="mt-7">
+            <a href="https://www.google.com/maps/search/?api=1&query=Ljig,Serbia" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 font-bold text-sm transition">
+              Otvori na Google Mapama
+            </a>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl overflow-hidden min-h-[300px]">
+          <iframe
+            title="Mapa Ljig i okolina - MV USLUGE"
+            src="https://maps.google.com/maps?q=Ljig,%20Serbia&t=&z=11&ie=UTF8&iwloc=&output=embed"
+            class="w-full h-full min-h-[300px] border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ZAKAZIVANJE TERMINA -->
+    <section id="zakazivanje" class="bg-forest-950/60 border-y border-gold-500/20 py-12 sm:py-16">
+      <div class="max-w-3xl mx-auto px-4">
+        <div class="text-center mb-8">
+          <span class="text-gold-400 text-xs font-bold uppercase tracking-widest">Brzo i jednostavno</span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold mt-1">Zakaži termin</h2>
+          <p class="text-stone-300 mt-2 text-sm sm:text-base">Popunite podatke i pošaljite nam zahtev direktno na WhatsApp, Viber/SMS ili kopirajte poruku.</p>
+        </div>
+
+        <div class="card-surface rounded-2xl p-5 sm:p-8 shadow-xl shadow-black/30">
+          <form id="booking-form" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="b-name" class="block text-xs font-semibold text-stone-300 mb-1.5">Ime i prezime *</label>
+                <input id="b-name" type="text" required placeholder="npr. Marko Petrović" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label for="b-phone" class="block text-xs font-semibold text-stone-300 mb-1.5">Broj telefona *</label>
+                <input id="b-phone" type="tel" required placeholder="npr. 064 123 4567" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400" />
+              </div>
+            </div>
+
+            <div>
+              <label for="b-address" class="block text-xs font-semibold text-stone-300 mb-1.5">Mesto / selo i adresa *</label>
+              <input id="b-address" type="text" required placeholder="npr. Ljig, Hadži Ruvimova 12" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="b-m3" class="block text-xs font-semibold text-stone-300 mb-1.5">Količina (m³) *</label>
+                <input id="b-m3" type="number" min="1" step="0.5" required placeholder="npr. 10" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400" />
+              </div>
+              <div>
+                <label for="b-service" class="block text-xs font-semibold text-stone-300 mb-1.5">Usluga *</label>
+                <select id="b-service" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 focus:outline-none focus:border-gold-400">
+                  <option value="kombinovano">Kombinovano (Struganje + Cepanje)</option>
+                  <option value="struganje">Struganje</option>
+                  <option value="cepanje">Cepanje</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="b-note" class="block text-xs font-semibold text-stone-300 mb-1.5">Napomena (opciono)</label>
+              <textarea id="b-note" rows="3" placeholder="npr. Željeni dan, vrsta drva, prilaz za mašinu..." class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-3 text-sm text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400"></textarea>
+            </div>
+
+            <button type="submit" class="w-full gold-btn py-3.5 rounded-xl font-extrabold text-base shadow-lg shadow-black/30 transition active:scale-[0.99]">
+              Pripremi zahtev za termin
+            </button>
+          </form>
+
+          <div id="booking-confirm" class="hidden mt-6 p-5 rounded-2xl bg-forest-950 border-2 border-gold-400/60">
+            <div class="flex items-center gap-2 text-gold-400 font-extrabold text-base mb-2">
+              <span>✓</span> Zahtev je sačuvan i spreman za slanje!
+            </div>
+            <p class="text-xs text-stone-300 mb-3">Izaberite kako želite da nam pošaljete poruku za zakazivanje:</p>
+            <pre id="booking-summary-text" class="text-xs sm:text-sm whitespace-pre-wrap bg-forest-900 border border-gold-500/25 rounded-xl p-3.5 text-stone-200 font-sans mb-4"></pre>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <a id="btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="text-center py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">WhatsApp</a>
+              <a id="btn-viber" href="#" class="text-center py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition">Viber</a>
+              <a id="btn-sms" href="#" class="text-center py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm transition">SMS</a>
+              <button id="btn-copy-booking" type="button" class="py-2.5 px-3 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 font-bold text-sm transition">Kopiraj poruku</button>
+            </div>
+            <p id="copy-feedback" class="hidden text-center text-xs text-emerald-400 font-semibold mt-2.5">Poruka je kopirana!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FACEBOOK KOMENTARI I UTISCI MUŠTERIJA -->
+    <section id="utisci" class="max-w-6xl mx-auto px-4 py-12 sm:py-16">
+      <div class="text-center mb-10">
+        <span class="text-gold-400 text-xs font-bold uppercase tracking-widest">Šta kažu mušterije</span>
+        <h2 class="text-2xl sm:text-4xl font-extrabold mt-1">Facebook komentari i utisci</h2>
+        <p class="text-stone-300 mt-2 text-sm sm:text-base">Pogledajte iskustva ljudi sa naših terena ili ostavite svoj utisak o radu mašine.</p>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5 sm:p-7 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-gold-500/20">
+          <div>
+            <h3 class="text-lg font-extrabold text-gold-300">Komentari preko Facebook-a</h3>
+            <p class="text-xs text-stone-400 mt-1">Povezano sa Vašom Facebook stranicom. Na pravom domenu zamenite <code>data-href</code> linkom sajta.</p>
+          </div>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shrink-0 transition">
+            Pratite nas na Facebook-u
+          </a>
+        </div>
+
+        <div class="mt-5 rounded-xl bg-stone-100 p-4 text-forest-950">
+          <div class="fb-comments" data-href="https://mv-usluge-ljig.netlify.app" data-width="100%" data-numposts="5"></div>
+          <p class="text-xs text-stone-600 mt-2">
+            Napomena za probni prikaz: Facebook polje za komentare se automatski učitava čim sajt postavite na internet (npr. besplatni Netlify).
+          </p>
+        </div>
+      </div>
+
+      <div class="card-surface rounded-2xl p-5 sm:p-7">
+        <div class="mb-6">
+          <h3 class="text-xl font-extrabold text-gold-400">Probni zid komentara — napišite utisak o radu mašine</h3>
+          <p class="text-sm text-stone-300 mt-1">Testirajte kako posetioci ostavljaju ocenu i komentar.</p>
+        </div>
+
+        <form id="review-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 pb-8 border-b border-gold-500/20">
+          <div>
+            <label for="r-name" class="block text-xs font-semibold text-stone-300 mb-1.5">Ime i mesto *</label>
+            <input id="r-name" type="text" required placeholder="npr. Petar J., Ljig" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+          </div>
+          <div>
+            <label for="r-stars" class="block text-xs font-semibold text-stone-300 mb-1.5">Ocena</label>
+            <select id="r-stars" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400">
+              <option value="5">★★★★★ (5/5) Odlično</option>
+              <option value="4">★★★★☆ (4/5) Vrlo dobro</option>
+              <option value="3">★★★☆☆ (3/5) Dobro</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="r-text" class="block text-xs font-semibold text-stone-300 mb-1.5">Vaš komentar o radu mašine *</label>
+            <textarea id="r-text" rows="2" required placeholder="Napišite kako ste zadovoljni uslugom..." class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3.5 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-gold-400"></textarea>
+          </div>
+          <div class="sm:col-span-2">
+            <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl font-extrabold text-sm transition active:scale-95">Objavi komentar</button>
+          </div>
+        </form>
+
+        <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FUTER -->
+  <footer class="bg-forest-950 border-t border-gold-500/25 py-8 px-4 text-center text-xs text-stone-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>© 2026 <strong class="text-gold-400">MV USLUGE</strong> — Mašinsko struganje i cepanje drva • Ljig i okolina</div>
+      <div class="flex items-center gap-4">
+        <a href="viber://chat?number=%2B38169704510" class="text-purple-400 font-bold hover:underline">Viber</a>
+        <a href="tel:+38169704510" class="text-gold-300 font-bold hover:underline">069 704 510</a>
+        <button id="btn-open-admin-footer" type="button" class="text-stone-400 hover:text-gold-300 font-semibold underline transition">Admin prijava</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL: ADMIN PRIJAVA (PIN) -->
+  <div id="admin-pin-modal" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+    <div class="bg-forest-900 border-2 border-gold-400/70 rounded-2xl w-full max-w-sm p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-gold-500/15 border border-gold-400/50 flex items-center justify-center mx-auto mb-3 text-xl">🔒</div>
+      <h3 id="pin-modal-title" class="text-lg font-extrabold text-gold-400">Admin prijava</h3>
+      <p class="text-xs text-stone-300 mt-1 mb-4">Unesite PIN šifru za pristup izmeni cena, galeriji slika i primljenim zahtevima.</p>
+
+      <form id="admin-pin-form" class="space-y-3">
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="8" required placeholder="Unesite PIN šifru" class="w-full text-center tracking-widest text-base font-bold rounded-xl bg-forest-950 border border-gold-500/40 px-4 py-2.5 text-stone-100 focus:outline-none focus:border-gold-400" />
+        <div id="admin-pin-error" class="hidden text-xs font-bold text-red-400 bg-red-500/15 border border-red-500/35 rounded-lg py-1.5">
+          Pogrešna šifra. Pokušajte ponovo.
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="btn-cancel-pin" type="button" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-500/30 text-stone-300 font-bold text-sm transition">Otkaži</button>
+          <button type="submit" class="flex-1 gold-btn py-2.5 rounded-xl font-extrabold text-sm transition active:scale-95">Otključaj Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN PANEL (4 TABA) -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="bg-forest-900 border-2 border-gold-400/60 rounded-2xl w-full max-w-xl p-5 sm:p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 pb-4 border-b border-gold-500/25">
+        <div>
+          <h3 id="admin-modal-title" class="text-lg sm:text-xl font-extrabold text-gold-400">Admin panel — MV USLUGE</h3>
+          <p class="text-xs text-stone-400 mt-0.5">Izmene se čuvaju automatski na ovom uređaju.</p>
+        </div>
+        <button id="btn-close-admin" type="button" class="w-9 h-9 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-500/30 text-stone-300 text-xl font-bold flex items-center justify-center" aria-label="Zatvori">×</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-forest-950 border border-gold-500/25 rounded-xl p-1 mt-4 mb-5 text-xs font-bold">
+        <button type="button" data-admin-tab="prices" class="admin-tab-btn py-2 rounded-lg transition gold-btn">1. Cene i prag</button>
+        <button type="button" data-admin-tab="gallery" class="admin-tab-btn py-2 rounded-lg transition text-stone-300 hover:text-gold-300">2. Galerija slika</button>
+        <button type="button" data-admin-tab="bookings" class="admin-tab-btn py-2 rounded-lg transition text-stone-300 hover:text-gold-300">3. Zahtevi (<span id="admin-bookings-tab-count">0</span>)</button>
+        <button type="button" data-admin-tab="customers" class="admin-tab-btn py-2 rounded-lg transition text-stone-300 hover:text-gold-300">4. Mušterije (<span id="admin-customers-tab-count">0</span>)</button>
+      </div>
+
+      <div id="admin-tab-prices" class="admin-tab-pane">
+        <form id="admin-prices-form" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="adm-strug-std" class="block text-xs font-semibold text-stone-300 mb-1">Struganje (RSD/m³)</label>
+              <input id="adm-strug-std" type="number" min="0" step="10" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="adm-strug-min" class="block text-xs font-semibold text-stone-300 mb-1">Struganje fiksno (RSD)</label>
+              <input id="adm-strug-min" type="number" min="0" step="50" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="adm-cep-std" class="block text-xs font-semibold text-stone-300 mb-1">Cepanje (RSD/m³)</label>
+              <input id="adm-cep-std" type="number" min="0" step="10" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="adm-cep-min" class="block text-xs font-semibold text-stone-300 mb-1">Cepanje fiksno (RSD)</label>
+              <input id="adm-cep-min" type="number" min="0" step="50" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="adm-komb-std" class="block text-xs font-semibold text-stone-300 mb-1">Kombinovano (RSD/m³)</label>
+              <input id="adm-komb-std" type="number" min="0" step="10" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="adm-komb-min" class="block text-xs font-semibold text-stone-300 mb-1">Kombinovano fiksno (RSD)</label>
+              <input id="adm-komb-min" type="number" min="0" step="50" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-gold-500/20">
+            <div>
+              <label for="adm-threshold" class="block text-xs font-semibold text-stone-300 mb-1">Prag za fiksnu cenu (m³)</label>
+              <input id="adm-threshold" type="number" min="1" step="0.5" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="adm-transport" class="block text-xs font-semibold text-stone-300 mb-1">Prevoz po km (RSD)</label>
+              <input id="adm-transport" type="number" min="0" step="10" required class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+
+          <div id="admin-save-msg" class="hidden text-center text-xs font-bold text-emerald-400 bg-emerald-500/15 border border-emerald-500/35 rounded-xl py-2">
+            Cene su uspešno sačuvane i primenjene!
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="submit" class="flex-1 gold-btn py-2.5 px-4 rounded-xl font-extrabold text-sm transition active:scale-95">Sačuvaj cene</button>
+            <button id="btn-reset-prices" type="button" class="sm:w-auto py-2.5 px-4 rounded-xl bg-forest-800 hover:bg-forest-700 border border-gold-500/35 text-stone-200 font-bold text-sm transition">Vrati podrazumevane</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="admin-tab-gallery" class="admin-tab-pane hidden">
+        <p class="text-xs text-stone-300 mb-3">Izaberi sliku direktno sa telefona ili računara. Mušterije vide galeriju, a samo ti možeš da dodaješ i brišeš slike.</p>
+
+        <form id="admin-gallery-form" class="space-y-3 mb-5 pb-5 border-b border-gold-500/20">
+          <div>
+            <label for="adm-img-file" class="block text-xs font-semibold text-stone-300 mb-1">Izaberi sliku *</label>
+            <input id="adm-img-file" type="file" accept="image/*" required class="w-full text-xs text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-500 file:text-forest-950 cursor-pointer" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="adm-img-title" class="block text-xs font-semibold text-stone-300 mb-1">Naslov slike *</label>
+              <input id="adm-img-title" type="text" required placeholder="npr. 15 m³ bukve - Ljig" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+            <div>
+              <label for="adm-img-desc" class="block text-xs font-semibold text-stone-300 mb-1">Kratak opis</label>
+              <input id="adm-img-desc" type="text" placeholder="npr. Odradjeno za 3 sata" class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-sm text-stone-100 focus:outline-none focus:border-gold-400" />
+            </div>
+          </div>
+          <button type="submit" class="w-full gold-btn py-2.5 px-4 rounded-xl font-extrabold text-sm transition active:scale-95">+ Dodaj sliku u galeriju</button>
+        </form>
+
+        <div id="admin-gallery-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+
+      <div id="admin-tab-bookings" class="admin-tab-pane hidden">
+        <p class="text-xs text-stone-300 mb-3">Svi zahtevi koje gosti popune u formi „Zakaži termin“ čuvaju se ovde.</p>
+        <div id="admin-bookings-list" class="space-y-2.5 max-h-72 overflow-y-auto"></div>
+      </div>
+
+      <div id="admin-tab-customers" class="admin-tab-pane hidden">
+        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+          <div class="rounded-xl bg-forest-950 border border-gold-500/30 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold">Mušterije</div>
+            <div id="crm-stat-customers" class="text-lg font-extrabold text-gold-400">0</div>
+          </div>
+          <div class="rounded-xl bg-forest-950 border border-gold-500/30 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold">Ukupno m³</div>
+            <div id="crm-stat-m3" class="text-lg font-extrabold text-gold-400">0</div>
+          </div>
+          <div class="rounded-xl bg-forest-950 border border-emerald-500/40 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-stone-400 font-semibold">Ukupna zarada</div>
+            <div id="crm-stat-earned" class="text-lg font-extrabold text-emerald-400">0 RSD</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <p class="text-xs text-stone-300">Lista se puni automatski iz zahteva. Mušterije se spajaju po broju telefona.</p>
+          <button id="btn-crm-export" type="button" class="px-3 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 text-[11px] font-bold shrink-0 transition">Izvezi spisak</button>
+        </div>
+
+        <input id="crm-search" type="text" placeholder="Pretraga: ime, telefon ili mesto..." class="w-full rounded-xl bg-forest-950 border border-gold-500/35 px-3 py-2 text-xs text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400 mb-3" />
+
+        <div id="crm-customers-list" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ADMIN_PIN = '2693';
+      var PRICES_KEY = 'mv_usluge_prices_v2';
+      var GALLERY_KEY = 'mv_usluge_gallery_v1';
+      var BOOKINGS_KEY = 'mv_usluge_bookings_v1';
+      var CUSTOMERS_KEY = 'mv_usluge_customers_v1';
+      var REVIEWS_KEY = 'mv_usluge_demo_reviews_v1';
+      var FALLBACK_IMG = 'https://placehold.co/600x400/133122/e8c373?text=MV+USLUGE';
+
+      var DEFAULT_PRICES = {
+        struganjeStd: 850,
+        struganjeMin: 4500,
+        cepanjeStd: 1100,
+        cepanjeMin: 6000,
+        kombinovanoStd: 1750,
+        kombinovanoMin: 9500,
+        threshold: 5,
+        transportPerKm: 0
+      };
+
+      var DEFAULT_GALLERY = [
+        { id: 'g1', src: 'https://placehold.co/600x400/133122/e8c373?text=Slika+1:+Mašina+u+radu', title: 'Mašinsko struganje i cepanje', desc: 'Zamenite ovu sliku Vašom fotografijom sa terena.' },
+        { id: 'g2', src: 'https://placehold.co/600x400/133122/e8c373?text=Slika+2:+Isečena+drva', title: 'Uredno složeno posle posla', desc: 'Zamenite ovu sliku fotografijom završenog dvorišta.' },
+        { id: 'g3', src: 'https://placehold.co/600x400/133122/e8c373?text=Slika+3:+Dolazak+na+adresu', title: 'Dolazak u Ljig i okolna sela', desc: 'Zamenite ovu sliku fotografijom prikolice ili mašine.' }
+      ];
+
+      var DEFAULT_REVIEWS = [
+        { name: 'Nikola S., Ljig', stars: 5, date: 'Pre 3 dana', text: 'Sve po dogovoru! Došli su tačno na vreme, odradili 15 kubika bukve za čas i ostavili dvorište uredno. Za svaku preporuku!' },
+        { name: 'Milan P., Mionica', stars: 5, date: 'Pre 1 nedelje', text: 'Ozbiljna mašina i pošteni ljudi. Tačna mera, cena ista kao što piše na sajtu. Sigurno zovemo i sledeće sezone.' }
+      ];
+
+      var isAdminUnlocked = false;
+      var prices = loadPrices();
+      var lastBookingMessage = '';
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeImageSrc(src) {
+        var s = String(src || '').trim();
+        if (/^https?:\/\//i.test(s) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)) {
+          return escapeHtml(s);
+        }
+        return FALLBACK_IMG;
+      }
+
+      function formatRSD(val) {
+        var n = Math.round(Number(val) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' RSD';
+      }
+
+      function formatNum(val) {
+        var n = Math.round(Number(val) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function getServiceLabel(key) {
+        if (key === 'struganje') return 'Struganje';
+        if (key === 'cepanje') return 'Cepanje';
+        return 'Kombinovano (Struganje + Cepanje)';
+      }
+
+      // Koristi document.execCommand('copy') zbog pouzdanosti u iframe okruženju
+      function copyToClipboard(text, onSuccess) {
+        if (!text) return;
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (onSuccess) onSuccess();
+        } catch (err) {}
+        document.body.removeChild(ta);
+      }
+
+      function loadPrices() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(PRICES_KEY));
+          if (saved && typeof saved === 'object') return Object.assign({}, DEFAULT_PRICES, saved);
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_PRICES);
+      }
+
+      function savePrices(p) {
+        try { localStorage.setItem(PRICES_KEY, JSON.stringify(p)); } catch (e) {}
+      }
+
+      function calculatePrice(serviceKey, m3Val) {
+        var m3 = Math.max(0, Number(m3Val) || 0);
+        var std = prices.kombinovanoStd;
+        var min = prices.kombinovanoMin;
+        if (serviceKey === 'struganje') { std = prices.struganjeStd; min = prices.struganjeMin; }
+        else if (serviceKey === 'cepanje') { std = prices.cepanjeStd; min = prices.cepanjeMin; }
+        var isMin = m3 > 0 && m3 <= prices.threshold;
+        return { total: isMin ? min : Math.round(m3 * std), isMinApplied: isMin };
+      }
+
+      function renderPricesUI() {
+        document.getElementById('price-strug-std').textContent = formatNum(prices.struganjeStd);
+        document.getElementById('price-strug-min').textContent = formatRSD(prices.struganjeMin);
+        document.getElementById('price-cep-std').textContent = formatNum(prices.cepanjeStd);
+        document.getElementById('price-cep-min').textContent = formatRSD(prices.cepanjeMin);
+        document.getElementById('price-komb-std').textContent = formatNum(prices.kombinovanoStd);
+        document.getElementById('price-komb-min').textContent = formatRSD(prices.kombinovanoMin);
+
+        var tEls = document.querySelectorAll('.js-threshold');
+        for (var i = 0; i < tEls.length; i++) tEls[i].textContent = String(prices.threshold);
+
+        if (prices.transportPerKm > 0) {
+          document.getElementById('price-transport-display').textContent = formatNum(prices.transportPerKm) + ' RSD/km';
+          document.getElementById('price-transport-sub').textContent = 'Za udaljenije lokacije van Ljiga';
+        } else {
+          document.getElementById('price-transport-display').textContent = 'Po dogovoru';
+          document.getElementById('price-transport-sub').textContent = '0 RSD/km za uži teren';
+        }
+        updateCalculator();
+      }
+
+      function updateCalculator() {
+        var srv = document.getElementById('calc-service').value;
+        var m3 = document.getElementById('calc-m3').value;
+        var res = calculatePrice(srv, m3);
+        document.getElementById('calc-total').textContent = formatRSD(res.total);
+        document.getElementById('calc-min-notice').classList.toggle('hidden', !res.isMinApplied);
+      }
+
+      function fillAdminPriceInputs() {
+        document.getElementById('adm-strug-std').value = prices.struganjeStd;
+        document.getElementById('adm-strug-min').value = prices.struganjeMin;
+        document.getElementById('adm-cep-std').value = prices.cepanjeStd;
+        document.getElementById('adm-cep-min').value = prices.cepanjeMin;
+        document.getElementById('adm-komb-std').value = prices.kombinovanoStd;
+        document.getElementById('adm-komb-min').value = prices.kombinovanoMin;
+        document.getElementById('adm-threshold').value = prices.threshold;
+        document.getElementById('adm-transport').value = prices.transportPerKm;
+      }
+
+      function loadGallery() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(GALLERY_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+        return DEFAULT_GALLERY.slice();
+      }
+
+      function saveGallery(list) {
+        try { localStorage.setItem(GALLERY_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function renderGallery() {
+        var list = loadGallery();
+        var grid = document.getElementById('gallery-grid');
+        grid.innerHTML = list.map(function (item) {
+          var src = safeImageSrc(item.src);
+          return (
+            '<div class="card-surface rounded-2xl overflow-hidden">' +
+              '<img src="' + src + '" alt="' + escapeHtml(item.title) + '" class="w-full h-48 object-cover" onerror="this.src=\'' + FALLBACK_IMG + '\'" />' +
+              '<div class="p-4">' +
+                '<h3 class="font-bold text-gold-300 text-sm">' + escapeHtml(item.title) + '</h3>' +
+                '<p class="text-xs text-stone-400 mt-1">' + escapeHtml(item.desc || '') + '</p>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var adminList = document.getElementById('admin-gallery-list');
+        if (adminList) {
+          adminList.innerHTML = list.map(function (item) {
+            var src = safeImageSrc(item.src);
+            return (
+              '<div class="flex items-center justify-between gap-2 bg-forest-950 border border-gold-500/25 rounded-xl p-2">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<img src="' + src + '" alt="" class="w-11 h-11 rounded-lg object-cover shrink-0" />' +
+                  '<div class="min-w-0">' +
+                    '<div class="text-xs font-bold text-stone-200 truncate">' + escapeHtml(item.title) + '</div>' +
+                    '<div class="text-[11px] text-stone-400 truncate">' + escapeHtml(item.desc || '') + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button type="button" data-del-img="' + escapeHtml(item.id) + '" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 text-red-300 text-xs font-bold shrink-0">Obriši</button>' +
+              '</div>'
+            );
+          }).join('');
+        }
+      }
+
+      function loadBookings() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(BOOKINGS_KEY));
+          if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [];
+      }
+
+      function saveBookings(list) {
+        try { localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function normalizePhone(rawPhone) {
+        var digits = String(rawPhone || '').replace(/\D/g, '');
+        if (!digits) return '';
+        if (digits.indexOf('00') === 0) digits = digits.slice(2);
+        if (digits.indexOf('0') === 0) digits = '381' + digits.slice(1);
+        return digits;
+      }
+
+      function loadCustomers() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(CUSTOMERS_KEY));
+          if (Array.isArray(saved)) return saved;
+        } catch (e) {}
+        return [];
+      }
+
+      function saveCustomers(list) {
+        try { localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function parsePriceNumber(priceLine) {
+        var m = String(priceLine || '').match(/[\d.]+/);
+        if (!m) return 0;
+        return parseInt(m[0].replace(/\./g, ''), 10) || 0;
+      }
+
+      function upsertCustomerFromBooking(b) {
+        var list = loadCustomers();
+        var phoneDigits = normalizePhone(b.phone);
+        var now = new Date();
+        var year = now.getFullYear();
+        var found = null;
+        for (var i = 0; i < list.length; i++) {
+          if (normalizePhone(list[i].phone) === phoneDigits && phoneDigits) { found = list[i]; break; }
+        }
+        var earned = parsePriceNumber(b.priceLine);
+        var m3 = parseFloat(String(b.m3).replace(',', '.')) || 0;
+
+        if (found) {
+          found.name = b.name || found.name;
+          found.address = b.address || found.address;
+          found.totalM3 = Math.round((found.totalM3 + m3) * 100) / 100;
+          found.totalEarned = (found.totalEarned || 0) + earned;
+          found.jobsCount = (found.jobsCount || 0) + 1;
+          found.lastService = b.serviceLabel || found.lastService;
+          found.lastDate = b.createdAt;
+          found.lastYear = year;
+          if (!found.yearly) found.yearly = {};
+          found.yearly[year] = (found.yearly[year] || 0) + earned;
+          found.reminderSentYear = 0;
+        } else {
+          var yearly = {};
+          yearly[year] = earned;
+          list.push({
+            id: 'cust_' + Date.now(),
+            name: b.name,
+            phone: b.phone,
+            phoneDigits: phoneDigits,
+            address: b.address,
+            totalM3: m3,
+            totalEarned: earned,
+            jobsCount: 1,
+            lastService: b.serviceLabel,
+            lastDate: b.createdAt,
+            lastYear: year,
+            yearly: yearly,
+            note: '',
+            reminderSentYear: 0
+          });
+        }
+        saveCustomers(list);
+        renderCustomersAdmin();
+      }
+
+      function buildReminderMessage(c) {
+        var lastYear = c.lastYear || (new Date().getFullYear() - 1);
+        return 'Pozdrav ' + (c.name || '') + ', ovde MV USLUGE iz Ljiga. Prošle godine (' + lastYear + ') smo Vam radili ' +
+          (c.lastService || 'uslugu') + ' (' + (c.totalM3 || '') + ' m³). Drva se najbolje spremaju u sezonu — ' +
+          'da Vas upišem za termin struganja/cepanja i ove godine? S poštovanjem, MV USLUGE 069 704 510';
+      }
+
+      function renderCustomersAdmin() {
+        var list = loadCustomers();
+        var term = (document.getElementById('crm-search') ? document.getElementById('crm-search').value : '').toLowerCase().trim();
+        document.getElementById('admin-customers-tab-count').textContent = String(list.length);
+
+        var totEarned = 0, totM3 = 0;
+        list.forEach(function (c) { totEarned += (c.totalEarned || 0); totM3 += (c.totalM3 || 0); });
+        document.getElementById('crm-stat-customers').textContent = String(list.length);
+        document.getElementById('crm-stat-m3').textContent = String(Math.round(totM3 * 10) / 10);
+        document.getElementById('crm-stat-earned').textContent = formatRSD(totEarned);
+
+        var filtered = list.filter(function (c) {
+          if (!term) return true;
+          return ((c.name || '') + ' ' + (c.phone || '') + ' ' + (c.address || '')).toLowerCase().indexOf(term) !== -1;
+        });
+
+        var listEl = document.getElementById('crm-customers-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="text-xs text-stone-400 bg-forest-950 border border-gold-500/20 rounded-xl p-4 text-center">Nema sačuvanih mušterija. Popunite prvi zahtev u formi „Zakaži termin“ i karton se pravi automatski.</div>';
+          return;
+        }
+
+        var currentYear = new Date().getFullYear();
+        listEl.innerHTML = filtered.map(function (c) {
+          var phoneDigits = c.phoneDigits || normalizePhone(c.phone);
+          var msg = buildReminderMessage(c);
+          var enc = encodeURIComponent(msg);
+          var needsReminder = (c.lastYear || 0) < currentYear && c.reminderSentYear !== currentYear;
+          var badge = needsReminder
+            ? '<span class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-bold">Podseti za ' + currentYear + '!</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">Obavešteno ' + (c.reminderSentYear || '') + '</span>';
+          return (
+            '<div class="bg-forest-950 border border-gold-500/30 rounded-xl p-3 text-xs" data-customer-card="' + escapeHtml(c.id) + '">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="font-bold text-gold-300 truncate">' + escapeHtml(c.name) + '</span>' +
+                  badge +
+                '</div>' +
+                '<button type="button" data-del-customer="' + escapeHtml(c.id) + '" class="text-red-300 hover:text-red-200 font-bold shrink-0">Obriši</button>' +
+              '</div>' +
+              '<div class="text-stone-300"><a href="tel:' + escapeHtml(c.phone) + '" class="text-gold-400 underline">' + escapeHtml(c.phone) + '</a> • ' + escapeHtml(c.address || '-') + '</div>' +
+              '<div class="text-stone-400 mt-1">Poslednje: ' + escapeHtml(c.lastService || '-') + ', ' + escapeHtml(c.lastDate || '-') + '</div>' +
+              '<div class="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-[11px]">' +
+                '<span class="text-stone-300">Ukupno: <strong class="text-stone-100">' + escapeHtml(String(c.totalM3)) + ' m³</strong></span>' +
+                '<span class="text-stone-300">Poslova: <strong class="text-stone-100">' + escapeHtml(String(c.jobsCount)) + '</strong></span>' +
+                '<span class="text-emerald-400 font-bold">Zarada: ' + escapeHtml(formatRSD(c.totalEarned)) + '</span>' +
+              '</div>' +
+              (c.yearly ? '<div class="text-[10px] text-stone-500 mt-1">' + Object.keys(c.yearly).sort().map(function (y) {
+                return escapeHtml(y) + ': ' + escapeHtml(formatRSD(c.yearly[y]));
+              }).join(' • ') + '</div>' : '') +
+              '<div class="mt-2.5 pt-2.5 border-t border-gold-500/20">' +
+                '<div class="p-2 rounded-lg bg-forest-900 border border-gold-500/20 text-[11px] text-stone-300 whitespace-pre-wrap mb-2">' + escapeHtml(msg) + '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<a href="' + (phoneDigits ? ('https://wa.me/' + phoneDigits + '?text=' + enc) : '#') + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">WhatsApp</a>' +
+                  '<a href="' + (phoneDigits ? ('viber://chat?number=%2B' + phoneDigits + '&text=' + enc) : '#') + '" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] transition">Viber</a>' +
+                  '<a href="' + (phoneDigits ? ('sms:+' + phoneDigits + '?body=' + enc) : '#') + '" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition">SMS</a>' +
+                  '<button type="button" data-copy-reminder="' + escapeHtml(c.id) + '" class="px-2.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 font-bold text-[11px] transition">Kopiraj</button>' +
+                  '<button type="button" data-mark-reminded="' + escapeHtml(c.id) + '" class="px-2.5 py-1.5 rounded-lg bg-forest-950 border border-gold-400/50 text-gold-300 font-bold text-[11px] transition" title="Označi da si mu poslao podsetnik">✓ Poslato</button>' +
+                '</div>' +
+                '<div data-reminder-feedback="' + escapeHtml(c.id) + '" class="hidden text-[11px] text-emerald-400 font-semibold mt-1.5"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderBookingsAdmin() {
+        var list = loadBookings();
+        document.getElementById('banner-bookings-count').textContent = String(list.length);
+        document.getElementById('admin-bookings-tab-count').textContent = String(list.length);
+
+        var listEl = document.getElementById('admin-bookings-list');
+        if (list.length === 0) {
+          listEl.innerHTML = '<div class="text-xs text-stone-400 bg-forest-950 border border-gold-500/20 rounded-xl p-4 text-center">Još uvek nema zahteva za termin. Kada gost popuni formu „Zakaži termin“, pojaviće se ovde.</div>';
+          return;
+        }
+
+        listEl.innerHTML = list.map(function (b) {
+          var isReplied = b.status === 'Odgovoreno' || Boolean(b.adminReply && b.adminReply.trim());
+          var badgeHtml = isReplied
+            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">Odgovoreno' + (b.repliedAt ? ' • ' + escapeHtml(b.repliedAt) : '') + '</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-bold">Novo</span>';
+
+          var phoneDigits = normalizePhone(b.phone);
+          var replyText = b.adminReply || '';
+          var encodedReply = encodeURIComponent(replyText || ('Pozdrav ' + (b.name || '') + ', javljamo se iz MV USLUGE povodom Vašeg zahteva za ' + (b.m3 || '') + ' m³.'));
+          var waHref = phoneDigits ? ('https://wa.me/' + phoneDigits + '?text=' + encodedReply) : '#';
+          var viberHref = phoneDigits ? ('viber://chat?number=%2B' + phoneDigits + '&text=' + encodedReply) : '#';
+          var smsHref = phoneDigits ? ('sms:+' + phoneDigits + '?body=' + encodedReply) : '#';
+
+          var savedReplyHtml = replyText
+            ? '<div class="mt-2 p-2.5 rounded-lg bg-emerald-950/50 border border-emerald-500/30 text-[11px] text-emerald-200">' +
+                '<div class="font-bold text-emerald-300 mb-0.5">Vaš sačuvan odgovor:</div>' +
+                '<div class="whitespace-pre-wrap">' + escapeHtml(replyText) + '</div>' +
+              '</div>'
+            : '';
+
+          return (
+            '<div class="bg-forest-950 border border-gold-500/30 rounded-xl p-3 text-xs" data-booking-card="' + escapeHtml(b.id) + '">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 mb-1">' +
+                '<div class="flex items-center gap-2 min-w-0">' +
+                  '<span class="font-bold text-gold-300 truncate">' + escapeHtml(b.name) + '</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<button type="button" data-del-booking="' + escapeHtml(b.id) + '" class="text-red-300 hover:text-red-200 font-bold shrink-0">Obriši</button>' +
+              '</div>' +
+              '<div class="text-stone-300">' + escapeHtml(b.address) + ' • <a href="tel:' + escapeHtml(b.phone) + '" class="text-gold-400 underline">' + escapeHtml(b.phone) + '</a></div>' +
+              '<div class="text-stone-400 mt-1">' + escapeHtml(b.m3) + ' m³ • ' + escapeHtml(b.serviceLabel) + ' • <strong class="text-emerald-400">' + escapeHtml(b.priceLine) + '</strong></div>' +
+              (b.note ? '<div class="text-stone-400 mt-1 italic">„' + escapeHtml(b.note) + '“</div>' : '') +
+              '<div class="text-[10px] text-stone-500 mt-1">' + escapeHtml(b.createdAt) + '</div>' +
+              savedReplyHtml +
+              '<div class="mt-2.5 pt-2.5 border-t border-gold-500/20 space-y-2">' +
+                '<label class="block text-[11px] font-semibold text-stone-300">' + (replyText ? 'Izmeni odgovor admina:' : 'Napiši odgovor mušteriji:') + '</label>' +
+                '<textarea rows="2" data-reply-input="' + escapeHtml(b.id) + '" placeholder="npr. Pozdrav, možemo doći u sredu oko 8h ujutru. Da li Vam odgovara?" class="w-full rounded-lg bg-forest-900 border border-gold-500/35 px-2.5 py-1.5 text-xs text-stone-100 placeholder:text-stone-500 focus:outline-none focus:border-gold-400">' + escapeHtml(replyText) + '</textarea>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' +
+                  '<button type="button" data-save-reply="' + escapeHtml(b.id) + '" class="gold-btn px-3 py-1.5 rounded-lg font-extrabold text-[11px] transition active:scale-95">Sačuvaj odgovor</button>' +
+                  '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" data-reply-link="wa" data-booking-id="' + escapeHtml(b.id) + '" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition">Odgovori na WhatsApp</a>' +
+                  '<a href="' + viberHref + '" data-reply-link="viber" data-booking-id="' + escapeHtml(b.id) + '" class="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] transition">Odgovori na Viber</a>' +
+                  '<a href="' + smsHref + '" data-reply-link="sms" data-booking-id="' + escapeHtml(b.id) + '" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-[11px] transition">Odgovori SMS-om</a>' +
+                  '<button type="button" data-copy-reply="' + escapeHtml(b.id) + '" class="px-2.5 py-1.5 rounded-lg bg-forest-800 hover:bg-forest-700 border border-gold-400/50 text-gold-300 font-bold text-[11px] transition">Kopiraj odgovor</button>' +
+                '</div>' +
+                '<div data-reply-feedback="' + escapeHtml(b.id) + '" class="hidden text-[11px] text-emerald-400 font-semibold"></div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function loadReviews() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(REVIEWS_KEY));
+          if (Array.isArray(saved) && saved.length > 0) return saved;
+        } catch (e) {}
+        return DEFAULT_REVIEWS.slice();
+      }
+
+      function saveReviews(list) {
+        try { localStorage.setItem(REVIEWS_KEY, JSON.stringify(list)); } catch (e) {}
+      }
+
+      function renderReviews() {
+        var list = loadReviews();
+        var container = document.getElementById('reviews-list');
+        container.innerHTML = list.map(function (r) {
+          var starsNum = Math.min(5, Math.max(1, Number(r.stars) || 5));
+          var starsStr = '★'.repeat(starsNum) + '☆'.repeat(5 - starsNum);
+          return (
+            '<div class="rounded-xl bg-forest-950 border border-gold-500/25 p-4">' +
+              '<div class="flex items-center justify-between gap-2 mb-2">' +
+                '<div class="font-bold text-stone-100 text-sm">' + escapeHtml(r.name) + '</div>' +
+                '<div class="text-gold-400 text-sm tracking-tight">' + starsStr + '</div>' +
+              '</div>' +
+              '<p class="text-stone-300 text-sm leading-relaxed">' + escapeHtml(r.text) + '</p>' +
+              '<div class="text-[11px] text-stone-500 mt-2">' + escapeHtml(r.date || 'Danas') + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      var pinModal = document.getElementById('admin-pin-modal');
+      var pinInput = document.getElementById('admin-pin-input');
+      var pinError = document.getElementById('admin-pin-error');
+      var adminModal = document.getElementById('admin-modal');
+      var btnModeGuest = document.getElementById('btn-mode-guest');
+      var btnModeAdmin = document.getElementById('btn-mode-admin');
+      var modeLabel = document.getElementById('mode-indicator-label');
+      var modeDot = document.getElementById('mode-dot');
+      var adminBanner = document.getElementById('admin-active-banner');
+
+      function applyAdminState(unlocked) {
+        isAdminUnlocked = unlocked;
+        var adminEls = document.querySelectorAll('.admin-only');
+        for (var i = 0; i < adminEls.length; i++) adminEls[i].classList.toggle('hidden', !unlocked);
+        adminBanner.classList.toggle('hidden', !unlocked);
+
+        if (unlocked) {
+          modeLabel.textContent = 'Admin mod (otključano)';
+          modeDot.className = 'w-2.5 h-2.5 rounded-full bg-gold-400';
+          btnModeAdmin.textContent = 'Admin 🔓';
+          btnModeAdmin.className = 'px-3.5 py-1.5 rounded-full font-bold transition gold-btn';
+          btnModeGuest.className = 'px-3.5 py-1.5 rounded-full font-bold transition text-stone-300 hover:text-gold-300';
+        } else {
+          modeLabel.textContent = 'Pogled gosta';
+          modeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          btnModeAdmin.textContent = 'Admin 🔒';
+          btnModeGuest.className = 'px-3.5 py-1.5 rounded-full font-bold transition gold-btn';
+          btnModeAdmin.className = 'px-3.5 py-1.5 rounded-full font-bold transition text-stone-300 hover:text-gold-300';
+        }
+      }
+
+      function openPinModal() {
+        pinInput.value = '';
+        pinError.classList.add('hidden');
+        pinModal.classList.remove('hidden');
+        setTimeout(function () { pinInput.focus(); }, 60);
+      }
+
+      function closePinModal() { pinModal.classList.add('hidden'); }
+
+      function switchAdminTab(tabName) {
+        var panes = document.querySelectorAll('.admin-tab-pane');
+        for (var i = 0; i < panes.length; i++) panes[i].classList.add('hidden');
+        var btns = document.querySelectorAll('.admin-tab-btn');
+        for (var j = 0; j < btns.length; j++) {
+          var active = btns[j].getAttribute('data-admin-tab') === tabName;
+          btns[j].className = active
+            ? 'admin-tab-btn py-2 rounded-lg transition gold-btn'
+            : 'admin-tab-btn py-2 rounded-lg transition text-stone-300 hover:text-gold-300';
+        }
+        var target = document.getElementById('admin-tab-' + tabName);
+        if (target) target.classList.remove('hidden');
+      }
+
+      function openAdminModal(tabName) {
+        if (!isAdminUnlocked) { openPinModal(); return; }
+        fillAdminPriceInputs();
+        renderGallery();
+        renderBookingsAdmin();
+        renderCustomersAdmin();
+        switchAdminTab(tabName || 'prices');
+        adminModal.classList.remove('hidden');
+      }
+
+      function closeAdminModal() { adminModal.classList.add('hidden'); }
+
+      btnModeGuest.addEventListener('click', function () { applyAdminState(false); closeAdminModal(); });
+      document.getElementById('btn-lock-admin').addEventListener('click', function () { applyAdminState(false); closeAdminModal(); });
+      btnModeAdmin.addEventListener('click', function () { if (isAdminUnlocked) openAdminModal('prices'); else openPinModal(); });
+      document.getElementById('btn-open-admin-footer').addEventListener('click', function () { if (isAdminUnlocked) openAdminModal('prices'); else openPinModal(); });
+
+      document.getElementById('btn-banner-prices').addEventListener('click', function () { openAdminModal('prices'); });
+      document.getElementById('btn-banner-gallery').addEventListener('click', function () { openAdminModal('gallery'); });
+      document.getElementById('btn-banner-bookings').addEventListener('click', function () { openAdminModal('bookings'); });
+      document.getElementById('btn-open-admin-prices').addEventListener('click', function () { openAdminModal('prices'); });
+      document.getElementById('btn-open-admin-gallery').addEventListener('click', function () { openAdminModal('gallery'); });
+
+      document.getElementById('btn-cancel-pin').addEventListener('click', closePinModal);
+      pinModal.addEventListener('click', function (e) { if (e.target === pinModal) closePinModal(); });
+
+      document.getElementById('admin-pin-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (pinInput.value.trim() === ADMIN_PIN) {
+          closePinModal();
+          applyAdminState(true);
+          openAdminModal('prices');
+        } else {
+          pinError.classList.remove('hidden');
+          pinInput.value = '';
+          pinInput.focus();
+        }
+      });
+
+      document.getElementById('btn-close-admin').addEventListener('click', closeAdminModal);
+      adminModal.addEventListener('click', function (e) { if (e.target === adminModal) closeAdminModal(); });
+
+      var tabBtns = document.querySelectorAll('.admin-tab-btn');
+      for (var t = 0; t < tabBtns.length; t++) {
+        tabBtns[t].addEventListener('click', function () { switchAdminTab(this.getAttribute('data-admin-tab')); });
+      }
+
+      document.getElementById('calc-service').addEventListener('change', updateCalculator);
+      document.getElementById('calc-m3').addEventListener('input', updateCalculator);
+
+      document.getElementById('admin-prices-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        prices = {
+          struganjeStd: Math.max(0, Number(document.getElementById('adm-strug-std').value) || 0),
+          struganjeMin: Math.max(0, Number(document.getElementById('adm-strug-min').value) || 0),
+          cepanjeStd: Math.max(0, Number(document.getElementById('adm-cep-std').value) || 0),
+          cepanjeMin: Math.max(0, Number(document.getElementById('adm-cep-min').value) || 0),
+          kombinovanoStd: Math.max(0, Number(document.getElementById('adm-komb-std').value) || 0),
+          kombinovanoMin: Math.max(0, Number(document.getElementById('adm-komb-min').value) || 0),
+          threshold: Math.max(0.5, Number(document.getElementById('adm-threshold').value) || 5),
+          transportPerKm: Math.max(0, Number(document.getElementById('adm-transport').value) || 0)
+        };
+        savePrices(prices);
+        renderPricesUI();
+        var msg = document.getElementById('admin-save-msg');
+        msg.classList.remove('hidden');
+        setTimeout(function () { msg.classList.add('hidden'); }, 2000);
+      });
+
+      document.getElementById('btn-reset-prices').addEventListener('click', function () {
+        prices = Object.assign({}, DEFAULT_PRICES);
+        savePrices(prices);
+        fillAdminPriceInputs();
+        renderPricesUI();
+      });
+
+      document.getElementById('admin-gallery-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var fileInput = document.getElementById('adm-img-file');
+        var title = document.getElementById('adm-img-title').value.trim();
+        var desc = document.getElementById('adm-img-desc').value.trim();
+        var file = fileInput.files && fileInput.files[0];
+        if (!file || !title) return;
+
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var list = loadGallery();
+          list.unshift({ id: 'img_' + Date.now(), src: ev.target.result, title: title, desc: desc });
+          saveGallery(list);
+          renderGallery();
+          document.getElementById('admin-gallery-form').reset();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('admin-gallery-list').addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-del-img]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-del-img');
+        saveGallery(loadGallery().filter(function (x) { return x.id !== id; }));
+        renderGallery();
+      });
+
+      document.getElementById('admin-bookings-list').addEventListener('click', function (e) {
+        var delBtn = e.target.closest('button[data-del-booking]');
+        if (delBtn) {
+          var delId = delBtn.getAttribute('data-del-booking');
+          saveBookings(loadBookings().filter(function (x) { return x.id !== delId; }));
+          renderBookingsAdmin();
+          return;
+        }
+
+        var saveBtn = e.target.closest('button[data-save-reply]');
+        if (saveBtn) {
+          var saveId = saveBtn.getAttribute('data-save-reply');
+          var textarea = document.querySelector('textarea[data-reply-input="' + saveId + '"]');
+          var replyVal = textarea ? textarea.value.trim() : '';
+          var updated = loadBookings().map(function (item) {
+            if (item.id === saveId) {
+              return Object.assign({}, item, {
+                adminReply: replyVal,
+                status: replyVal ? 'Odgovoreno' : 'Novo',
+                repliedAt: replyVal ? new Date().toLocaleString('sr-RS') : ''
+              });
+            }
+            return item;
+          });
+          saveBookings(updated);
+          renderBookingsAdmin();
+          var fb = document.querySelector('[data-reply-feedback="' + saveId + '"]');
+          if (fb) {
+            fb.textContent = replyVal ? 'Odgovor je sačuvan!' : 'Status vraćen na „Novo“.';
+            fb.classList.remove('hidden');
+            setTimeout(function () { fb.classList.add('hidden'); }, 2200);
+          }
+          return;
+        }
+
+        var copyBtn = e.target.closest('button[data-copy-reply]');
+        if (copyBtn) {
+          var copyId = copyBtn.getAttribute('data-copy-reply');
+          var copyTa = document.querySelector('textarea[data-reply-input="' + copyId + '"]');
+          var textToCopy = copyTa ? copyTa.value.trim() : '';
+          copyToClipboard(textToCopy, function () {
+            var copyFb = document.querySelector('[data-reply-feedback="' + copyId + '"]');
+            if (copyFb) {
+              copyFb.textContent = 'Odgovor je kopiran!';
+              copyFb.classList.remove('hidden');
+              setTimeout(function () { copyFb.classList.add('hidden'); }, 2200);
+            }
+          });
+        }
+      });
+
+      document.getElementById('admin-bookings-list').addEventListener('input', function (e) {
+        var ta = e.target.closest('textarea[data-reply-input]');
+        if (!ta) return;
+        var id = ta.getAttribute('data-reply-input');
+        var booking = loadBookings().find(function (x) { return x.id === id; });
+        if (!booking) return;
+        var phoneDigits = normalizePhone(booking.phone);
+        if (!phoneDigits) return;
+        var encoded = encodeURIComponent(ta.value.trim() || ('Pozdrav ' + (booking.name || '') + ', javljamo se iz MV USLUGE.'));
+        var waLink = document.querySelector('a[data-reply-link="wa"][data-booking-id="' + id + '"]');
+        var viberLink = document.querySelector('a[data-reply-link="viber"][data-booking-id="' + id + '"]');
+        var smsLink = document.querySelector('a[data-reply-link="sms"][data-booking-id="' + id + '"]');
+        if (waLink) waLink.href = 'https://wa.me/' + phoneDigits + '?text=' + encoded;
+        if (viberLink) viberLink.href = 'viber://chat?number=%2B' + phoneDigits + '&text=' + encoded;
+        if (smsLink) smsLink.href = 'sms:+' + phoneDigits + '?body=' + encoded;
+      });
+
+      document.getElementById('booking-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('b-name').value.trim();
+        var phone = document.getElementById('b-phone').value.trim();
+        var address = document.getElementById('b-address').value.trim();
+        var m3 = document.getElementById('b-m3').value.trim();
+        var serviceKey = document.getElementById('b-service').value;
+        var note = document.getElementById('b-note').value.trim();
+        var calc = calculatePrice(serviceKey, m3);
+        var priceLine = formatRSD(calc.total) + (calc.isMinApplied ? ' (fiksna cena do ' + prices.threshold + ' m³)' : '');
+
+        var bookings = loadBookings();
+        bookings.unshift({
+          id: 'bk_' + Date.now(),
+          name: name,
+          phone: phone,
+          address: address,
+          m3: m3,
+          serviceLabel: getServiceLabel(serviceKey),
+          priceLine: priceLine,
+          note: note,
+          createdAt: new Date().toLocaleString('sr-RS')
+        });
+        saveBookings(bookings);
+        renderBookingsAdmin();
+        upsertCustomerFromBooking(bookings[0]);
+
+        lastBookingMessage =
+          'Pozdrav MV USLUGE, želim da zakažem termin:\n' +
+          '• Ime: ' + name + '\n' +
+          '• Telefon: ' + phone + '\n' +
+          '• Lokacija: ' + address + '\n' +
+          '• Količina: ' + m3 + ' m³\n' +
+          '• Usluga: ' + getServiceLabel(serviceKey) + '\n' +
+          '• Procena cene: ' + priceLine +
+          (note ? '\n• Napomena: ' + note : '');
+
+        document.getElementById('booking-summary-text').textContent = lastBookingMessage;
+        document.getElementById('btn-wa').href = 'https://wa.me/38169704510?text=' + encodeURIComponent(lastBookingMessage);
+        document.getElementById('btn-viber').href = 'viber://chat?number=%2B38169704510&text=' + encodeURIComponent(lastBookingMessage);
+        document.getElementById('btn-sms').href = 'sms:+38169704510?body=' + encodeURIComponent(lastBookingMessage);
+        document.getElementById('copy-feedback').classList.add('hidden');
+
+        var confirmBox = document.getElementById('booking-confirm');
+        confirmBox.classList.remove('hidden');
+        confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+
+      document.getElementById('btn-copy-booking').addEventListener('click', function () {
+        copyToClipboard(lastBookingMessage, function () {
+          var fb = document.getElementById('copy-feedback');
+          fb.classList.remove('hidden');
+          setTimeout(function () { fb.classList.add('hidden'); }, 2500);
+        });
+      });
+
+      document.getElementById('review-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('r-name').value.trim();
+        var stars = Number(document.getElementById('r-stars').value) || 5;
+        var text = document.getElementById('r-text').value.trim();
+        if (!name || !text) return;
+
+        var list = loadReviews();
+        list.unshift({ name: name, stars: stars, date: 'Upravo sada', text: text });
+        saveReviews(list);
+        renderReviews();
+        this.reset();
+      });
+
+      document.getElementById('crm-search').addEventListener('input', renderCustomersAdmin);
+
+      document.getElementById('crm-customers-list').addEventListener('click', function (e) {
+        var delBtn = e.target.closest('button[data-del-customer]');
+        if (delBtn) {
+          saveCustomers(loadCustomers().filter(function (x) { return x.id !== delBtn.getAttribute('data-del-customer'); }));
+          renderCustomersAdmin();
+          return;
+        }
+
+        var copyBtn = e.target.closest('button[data-copy-reminder]');
+        if (copyBtn) {
+          var cid = copyBtn.getAttribute('data-copy-reminder');
+          var cust = loadCustomers().find(function (x) { return x.id === cid; });
+          if (!cust) return;
+          copyToClipboard(buildReminderMessage(cust), function () {
+            var fb = document.querySelector('[data-reminder-feedback="' + cid + '"]');
+            if (fb) {
+              fb.textContent = 'Podsetnik je kopiran!';
+              fb.classList.remove('hidden');
+              setTimeout(function () { fb.classList.add('hidden'); }, 2200);
+            }
+          });
+          return;
+        }
+
+        var markBtn = e.target.closest('button[data-mark-reminded]');
+        if (markBtn) {
+          var mid = markBtn.getAttribute('data-mark-reminded');
+          var curYear = new Date().getFullYear();
+          var clist = loadCustomers().map(function (c) {
+            if (c.id === mid) {
+              return Object.assign({}, c, { reminderSentYear: c.reminderSentYear === curYear ? 0 : curYear });
+            }
+            return c;
+          });
+          saveCustomers(clist);
+          renderCustomersAdmin();
+        }
+      });
+
+      document.getElementById('btn-crm-export').addEventListener('click', function () {
+        var list = loadCustomers();
+        if (list.length === 0) return;
+        var lines = ['MUŠTERIJE - MV USLUGE (izvezeno ' + new Date().toLocaleString('sr-RS') + ')'];
+        list.forEach(function (c) {
+          lines.push(
+            (c.name || '') + ' | ' + (c.phone || '') + ' | ' + (c.address || '') +
+            ' | ukupno ' + (c.totalM3 || 0) + ' m³ | zarada ' + formatRSD(c.totalEarned || 0) +
+            ' | poslednje: ' + (c.lastService || '-') + ' ' + (c.lastDate || '')
+          );
+        });
+        copyToClipboard(lines.join('\n'), function () {
+          var btn = document.getElementById('btn-crm-export');
+          var oldTxt = btn.textContent;
+          btn.textContent = 'Kopirano!';
+          setTimeout(function () { btn.textContent = oldTxt; }, 1800);
+        });
+      });
+
+      // Inicijalizacija
+      applyAdminState(false);
+      renderPricesUI();
+      renderGallery();
+      renderBookingsAdmin();
+      renderCustomersAdmin();
+      renderReviews();
+    })();
+  </script>
+</body>
+</html>
